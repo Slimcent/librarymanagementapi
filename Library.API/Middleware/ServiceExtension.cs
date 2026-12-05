@@ -68,6 +68,7 @@ namespace Library.API.Middleware
                 services.AddTransient<IBookService, BookService>();
                 services.AddTransient<IUserService, UserService>();
                 services.AddTransient<IAuthorService, AuthorService>();
+                services.AddTransient<IBorrowBookService, BorrowBookService>();
                 services.AddTransient<ILoggerManager, LoggerManager>();
 
                 return services;

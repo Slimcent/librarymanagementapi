@@ -34,7 +34,7 @@ namespace Library.API
 
         public Startup(IConfiguration configuration)
         {
-            LogManager.LoadConfiguration(string.Concat(Directory.GetCurrentDirectory(),"/Nlog/nlog.config"));
+            LogManager.Setup().LoadConfigurationFromFile("nlog.config");
             Configuration = configuration;
         }
 
@@ -46,7 +46,7 @@ namespace Library.API
             services.ConfigureRepositories(Configuration);
             services.AddControllers().AddNewtonsoftJson();
             services.ConfigureActionFilters();
-            services.AddAutoMapper(typeof(Startup));
+            services.AddAutoMapper(configuration => { }, typeof(MappingConfiguration));
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "Library.API", Version = "v1" });
@@ -107,7 +107,7 @@ namespace Library.API
                 app.UseSwagger();
                 app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "Library.API v1") );
             }
-            else
+            else if (!env.IsEnvironment("Testing"))
             {
                 app.UseHsts();
             }
@@ -117,7 +117,10 @@ namespace Library.API
             {
                 ForwardedHeaders = ForwardedHeaders.All
             });
-            app.UseHttpsRedirection();
+            if (!env.IsEnvironment("Testing"))
+            {
+                app.UseHttpsRedirection();
+            }
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();

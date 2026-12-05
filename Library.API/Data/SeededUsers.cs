@@ -1,4 +1,5 @@
-﻿using Library.Entities.Entities;
+﻿using Microsoft.Extensions.Configuration;
+using Library.Entities.Entities;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +19,7 @@ namespace Library.API.Data
         static readonly User User1 = new User { Id = "5", CreatedAt = DateTime.Now, Email = "user1@library.com", FirstName = "user1", LastName = "SeededUser", UserName = "User1" };
         static readonly User User2 = new User { Id = "6", CreatedAt = DateTime.Now, Email = "user2@library.com", FirstName = "user2", LastName = "SeededUser", UserName = "User2" };
         static readonly User User3 = new User { Id = "7", CreatedAt = DateTime.Now, Email = "user3@library.com", FirstName = "user3", LastName = "SeededUser", UserName = "User3" };
-        
+
         static UserManager<User> _userManager;
 
         public static async void EnsurePopulated(IApplicationBuilder app)
@@ -33,15 +34,26 @@ namespace Library.API.Data
             _userManager = app.ApplicationServices
                 .CreateScope().ServiceProvider
                 .GetRequiredService<UserManager<User>>();
-            
-                        
-            await CreateUser(Admin1, "Admin", "Secret@");
-            await CreateUser(Admin2, "Admin", "Secret@");
-            await CreateUser(Author1, "Author", "Secret@");
-            await CreateUser(User1, "User", "Secret@");
-            await CreateUser(User2, "User", "Secret@");
-            await CreateUser(User3, "User", "Secret@");
-           
+
+
+            IConfiguration configuration = app.ApplicationServices
+                .GetRequiredService<IConfiguration>();
+
+            string defaultPassword =
+                configuration["SeedSettings:DefaultPassword"];
+
+            if (string.IsNullOrWhiteSpace(defaultPassword))
+            {
+                throw new InvalidOperationException(
+                    "Seed user password is not configured.");
+            }
+            await CreateUser(Admin1, "Admin", defaultPassword);
+            await CreateUser(Admin2, "Admin", defaultPassword);
+            await CreateUser(Author1, "Author", defaultPassword);
+            await CreateUser(User1, "User", defaultPassword);
+            await CreateUser(User2, "User", defaultPassword);
+            await CreateUser(User3, "User", defaultPassword);
+
             static async Task CreateUser(User defaultUser, string role, string password)
             {
                 var user = await _userManager.FindByNameAsync(defaultUser.UserName);
@@ -51,10 +63,10 @@ namespace Library.API.Data
 
                 var createUser = await _userManager.CreateAsync(defaultUser, password);
                 if (createUser.Succeeded) await _userManager.AddToRoleAsync(defaultUser, role);
-            }             
-            
-        } 
-    }                   
-           
-              
+            }
+
+        }
+    }
+
+
 }

@@ -24,11 +24,11 @@ namespace Library.Services.Implementation
             _userManager = userManager;
             _configuration = configuration;
         }
-        public async Task<bool> ValidateUser(LoginModel loginModel)
+        public async Task<bool> ValidateUser(LoginRequest LoginRequest)
         {
-            _user = await _userManager.FindByNameAsync(loginModel.UserName);
+            _user = await _userManager.FindByNameAsync(LoginRequest.UserName);
             return (_user != null && await _userManager.CheckPasswordAsync(_user,
-           loginModel.Password));
+           LoginRequest.Password));
         }
         public async Task<string> CreateToken()
         {

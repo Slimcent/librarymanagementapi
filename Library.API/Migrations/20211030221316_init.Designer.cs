@@ -11,7 +11,7 @@ namespace Library.API.Migrations
 {
     [DbContext(typeof(LibraryContext))]
     [Migration("20211030221316_init")]
-    partial class init
+    partial class InitialMigration
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {

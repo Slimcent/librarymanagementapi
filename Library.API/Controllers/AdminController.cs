@@ -49,7 +49,7 @@ namespace Library.API.Controllers
         public IActionResult GetAllUsers()
         {
             var users = _userService.GetAllUsers().ToList();
-            var usersDto = _mapper.Map<IEnumerable<DisplayUserDataDto>>(users);
+            var usersDto = _mapper.Map<IEnumerable<UserResponse>>(users);
             return Ok(usersDto);
         }
 
@@ -67,12 +67,12 @@ namespace Library.API.Controllers
                 return NoContent();
             }
 
-            var userDto = _mapper.Map<DisplayUserDataDto>(user);
+            var userDto = _mapper.Map<UserResponse>(user);
             return Ok(userDto);
         }
 
         [HttpPost]
-        public async Task<IActionResult> RegisterUser([FromBody] RegisterModel model)
+        public async Task<IActionResult> RegisterUser([FromBody] RegisterUserRequest model)
         {
             var existingUser = await _userManager.FindByNameAsync(model.UserName);
 
@@ -118,12 +118,12 @@ namespace Library.API.Controllers
                
             await _userService.DeleteOrRetrieveUser(user);
 
-            var userDto = _mapper.Map<DisplayUserDataDto>(user);
+            var userDto = _mapper.Map<UserResponse>(user);
             return Ok(userDto);
         }
 
         [HttpPatch("{id}")]
-        public async Task<IActionResult> UpdateUser(string id, [FromBody] JsonPatchDocument<UserUpdateDto> patchDoc)
+        public async Task<IActionResult> UpdateUser(string id, [FromBody] JsonPatchDocument<UpdateUserRequest> patchDoc)
         {
             if (patchDoc == null)
             {
@@ -136,7 +136,7 @@ namespace Library.API.Controllers
                 _logger.LogWarn("User does not exist");
                 return NotFound();
             }
-            var userPatch = _mapper.Map<UserUpdateDto>(user);
+            var userPatch = _mapper.Map<UpdateUserRequest>(user);
             patchDoc.ApplyTo(userPatch, ModelState);
             TryValidateModel(userPatch);
             if (!ModelState.IsValid)
@@ -150,7 +150,7 @@ namespace Library.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> RegisterAuthor([FromBody] RegisterAuthorDto authorDto)
+        public async Task<IActionResult> RegisterAuthor([FromBody] RegisterAuthorRequest authorDto)
         {
             if (authorDto == null)
             {
@@ -227,7 +227,7 @@ namespace Library.API.Controllers
         }
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
         [HttpPost]
-        public async Task<IActionResult> CreateBook([FromBody] AddBookDto bookDto)
+        public async Task<IActionResult> CreateBook([FromBody] CreateBookRequest bookDto)
         {
             if (bookDto == null)
             {
@@ -242,7 +242,7 @@ namespace Library.API.Controllers
             var bookEntity = _mapper.Map<Book>(bookDto);
             await _bookService.AddBookAsync(bookEntity);
 
-            var bookToReturnToClientView = _mapper.Map<DisplayBookDto>(bookEntity);
+            var bookToReturnToClientView = _mapper.Map<BookSummaryResponse>(bookEntity);
             return CreatedAtRoute("BookById", new { id = bookToReturnToClientView.Id }, bookToReturnToClientView);
         }                          
     }    

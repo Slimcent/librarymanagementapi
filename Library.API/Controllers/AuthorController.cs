@@ -39,7 +39,7 @@ namespace Library.API.Controllers
         public IActionResult GetAllBooks()
         {
             var allBooks = _bookService.GetAllBooks();
-            var booksDto = _mapper.Map<IEnumerable<BookGetDto>> (allBooks);
+            var booksDto = _mapper.Map<IEnumerable<BookResponse>> (allBooks);
             return Ok(booksDto);
         }
 
@@ -67,7 +67,7 @@ namespace Library.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddBook([FromBody] AddBookDto book)
+        public async Task<IActionResult> AddBook([FromBody] CreateBookRequest book)
         {
             if (!ModelState.IsValid)
             {
@@ -83,7 +83,7 @@ namespace Library.API.Controllers
             var bookEntity = _mapper.Map<Book>(book);
             await _bookService.AddBookAsync(bookEntity);
 
-            var bookToReturn = _mapper.Map<DisplayBookDto>(bookEntity);
+            var bookToReturn = _mapper.Map<BookSummaryResponse>(bookEntity);
             return CreatedAtRoute("BookId", new { id = bookToReturn.Id },
             bookToReturn);
         }
@@ -103,7 +103,7 @@ namespace Library.API.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateBook(Guid id, [FromBody] BookUpdateDto book)
+        public async Task<IActionResult> UpdateBook(Guid id, [FromBody] UpdateBookRequest book)
         {
             if (!ModelState.IsValid)
             {

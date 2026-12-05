@@ -40,7 +40,7 @@ namespace Library.API.Controllers
         public IActionResult GetAllBooks()
         {
             var allBooks = _bookService.GetAllBooks();
-            var booksDto = _mapper.Map<IEnumerable<BookGetDto>>(allBooks);
+            var booksDto = _mapper.Map<IEnumerable<BookResponse>>(allBooks);
            
             return Ok(booksDto);
         }
@@ -79,18 +79,18 @@ namespace Library.API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> BorrowBook([FromBody] BookBorrowPostDto book)
+        public async Task<IActionResult> BorrowBook([FromBody] BorrowBookRequest book)
         {
             if (!ModelState.IsValid)
             {
                 _logger.LogError("Invalid Models");
                 return UnprocessableEntity(ModelState);
             }
-            var authorId = await _authorService.GetAuthorByIdAsync(book.AuthorId);
-            if (authorId == null)
+            Book existingBook = await _bookService.GetBookByIDAsync(book.BookId);
+            if (existingBook == null)
             {
-                _logger.LogWarn("Author does not exist");
-                return BadRequest("Author is null");
+                _logger.LogWarn("Book does not exist");
+                return BadRequest("Book does not exist");
             }
             var userId = await _userService.GetUserByID(book.UserId);
             if (userId == null)
@@ -102,7 +102,7 @@ namespace Library.API.Controllers
             var bookEntity = _mapper.Map<BorrowBook>(book);
             await _borrowBookService.AddBookAsync(bookEntity);
 
-            var bookToReturn = _mapper.Map<BookBorrowGetDto>(bookEntity);
+            var bookToReturn = _mapper.Map<BorrowBookResponse>(bookEntity);
             return CreatedAtRoute("BookId", new { id = bookToReturn.Id },
             bookToReturn);
         }

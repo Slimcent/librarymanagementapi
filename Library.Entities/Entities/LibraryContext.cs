@@ -1,33 +1,25 @@
-﻿using Library.Entities.Configuration;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Linq.Expressions;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Library.Entities.Entities
 {
     public class LibraryContext : IdentityDbContext<User, Role, string>
     {
-        public LibraryContext()
+        public LibraryContext(DbContextOptions<LibraryContext> options)
+            : base(options)
         {
+        }
 
-        }
-        public LibraryContext(DbContextOptions options) : base(options)
-        {
-        }
+        public DbSet<Author> Authors { get; set; }
+        public DbSet<Book> Books { get; set; }
+        public DbSet<BorrowBook> BorrowBooks { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.ApplyConfiguration(new AuthorConfiguration());
-            modelBuilder.ApplyConfiguration(new BookConfiguration());            
+
+            modelBuilder.ApplyConfigurationsFromAssembly(
+                typeof(LibraryContext).Assembly);
         }
-        
-        public DbSet<Author> Authors { get; set; }
-        public DbSet<Book> Books { get; set; }
-        public DbSet<BorrowBook> BorrowBooks { get; set; }
     }
 }
