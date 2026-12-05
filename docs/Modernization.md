@@ -75,7 +75,7 @@ provide the integration test settings.
 - Pending EF Core model changes: None
 - SQL Server migration script generated successfully.
 
-Actual SQL Server migration execution has not been verified.
+Both SQL Server migrations were successfully applied and verified locally.
 
 ## Build and Test
 
@@ -84,3 +84,24 @@ dotnet restore LibraryAPI.sln
 dotnet build LibraryAPI.sln --no-restore
 dotnet test LibraryAPI.sln --no-build --no-restore
 ```
+
+## Startup and Test Stability
+
+- Corrected asynchronous role and user initialization.
+- Ensured database seeding completes before accepting requests.
+- Removed shared mutable seeding objects and managers.
+- Isolated integration tests using independent application
+  factories and InMemory databases.
+- Verified all seven integration tests across consecutive runs.
+
+## Local Runtime Verification
+
+- SQL Server LocalDB connection verified.
+- Database migrations applied successfully.
+- Application startup and Swagger verified.
+- User retrieval and JWT authentication verified.
+- Successful book retrieval and borrowing verified.
+- Environment files excluded from Git.
+
+Existing business logic improvements remain outside the
+scope of this modernization.
