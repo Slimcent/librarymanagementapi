@@ -13,26 +13,24 @@ namespace Library.API.Data
 {
     public static class SeededUsers
     {
-        static readonly User Admin1 = new User { Id= "1", CreatedAt = DateTime.Now, Email = "admin1@library.com", FirstName = "Admin1", LastName = "SeededAdmin", UserName = "Admin1" };
-        static readonly User Admin2 = new User { Id = "2", CreatedAt = DateTime.Now, Email = "admin2@library.com", FirstName = "Admin2", LastName = "SeededAdmin", UserName = "Admin2" };
-        static readonly User Author1 = new User { Id = "3", CreatedAt = DateTime.Now, Email = "author1@library.com", FirstName = "author1", LastName = "SeededAuthor", UserName = "Author1" };
-        static readonly User User1 = new User { Id = "5", CreatedAt = DateTime.Now, Email = "user1@library.com", FirstName = "user1", LastName = "SeededUser", UserName = "User1" };
-        static readonly User User2 = new User { Id = "6", CreatedAt = DateTime.Now, Email = "user2@library.com", FirstName = "user2", LastName = "SeededUser", UserName = "User2" };
-        static readonly User User3 = new User { Id = "7", CreatedAt = DateTime.Now, Email = "user3@library.com", FirstName = "user3", LastName = "SeededUser", UserName = "User3" };
+        static User Admin1 => new User { Id= "1", CreatedAt = DateTime.Now, Email = "admin1@library.com", FirstName = "Admin1", LastName = "SeededAdmin", UserName = "Admin1" };
+        static User Admin2 => new User { Id = "2", CreatedAt = DateTime.Now, Email = "admin2@library.com", FirstName = "Admin2", LastName = "SeededAdmin", UserName = "Admin2" };
+        static User Author1 => new User { Id = "3", CreatedAt = DateTime.Now, Email = "author1@library.com", FirstName = "author1", LastName = "SeededAuthor", UserName = "Author1" };
+        static User User1 => new User { Id = "5", CreatedAt = DateTime.Now, Email = "user1@library.com", FirstName = "user1", LastName = "SeededUser", UserName = "User1" };
+        static User User2 => new User { Id = "6", CreatedAt = DateTime.Now, Email = "user2@library.com", FirstName = "user2", LastName = "SeededUser", UserName = "User2" };
+        static User User3 => new User { Id = "7", CreatedAt = DateTime.Now, Email = "user3@library.com", FirstName = "user3", LastName = "SeededUser", UserName = "User3" };
 
-        static UserManager<User> _userManager;
-
-        public static async void EnsurePopulated(IApplicationBuilder app)
+        public static async Task EnsurePopulatedAsync(IApplicationBuilder app)
         {
-            var context = app.ApplicationServices
-                .CreateScope().ServiceProvider
+            using IServiceScope scope = app.ApplicationServices.CreateScope();
+
+            LibraryContext context = scope.ServiceProvider
                 .GetRequiredService<LibraryContext>();
             if (context.Database.IsRelational())
                 if ((await context.Database.GetPendingMigrationsAsync()).Any())
                     await context.Database.MigrateAsync();
 
-            _userManager = app.ApplicationServices
-                .CreateScope().ServiceProvider
+            UserManager<User> userManager = scope.ServiceProvider
                 .GetRequiredService<UserManager<User>>();
 
 
@@ -54,15 +52,32 @@ namespace Library.API.Data
             await CreateUser(User2, "User", defaultPassword);
             await CreateUser(User3, "User", defaultPassword);
 
-            static async Task CreateUser(User defaultUser, string role, string password)
+            async Task CreateUser(User defaultUser, string role, string password)
             {
-                var user = await _userManager.FindByNameAsync(defaultUser.UserName);
+                User user = await userManager.FindByNameAsync(defaultUser.UserName);
                 if (user == null)
-                    user = await _userManager.FindByEmailAsync(defaultUser.Email);
+                    user = await userManager.FindByEmailAsync(defaultUser.Email);
                 if (user != null) return;
 
-                var createUser = await _userManager.CreateAsync(defaultUser, password);
-                if (createUser.Succeeded) await _userManager.AddToRoleAsync(defaultUser, role);
+                IdentityResult createUser = await userManager.CreateAsync(defaultUser, password);
+                if (!createUser.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to create seeded user {defaultUser.UserName}: " +
+                        string.Join(", ", createUser.Errors.Select(
+                            error => error.Description)));
+                }
+
+                IdentityResult roleResult =
+                    await userManager.AddToRoleAsync(defaultUser, role);
+
+                if (!roleResult.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to assign role {role} to {defaultUser.UserName}: " +
+                        string.Join(", ", roleResult.Errors.Select(
+                            error => error.Description)));
+                }
             }
 
         }

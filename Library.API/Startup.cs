@@ -1,4 +1,4 @@
-using Library.API.Configuration;
+﻿using Library.API.Configuration;
 using Library.API.Data;
 using Library.API.Middleware;
 using Library.API.Middleware.Library.API.Middlewares;
@@ -129,8 +129,8 @@ namespace Library.API
                 endpoints.MapControllers();
             });
                         
-            SeededRoles.EnsurePopulated(app);
-            SeededUsers.EnsurePopulated(app);
+            SeededRoles.EnsurePopulatedAsync(app).GetAwaiter().GetResult();
+            SeededUsers.EnsurePopulatedAsync(app).GetAwaiter().GetResult();
         }
     }
 }

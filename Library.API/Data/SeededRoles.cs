@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -12,37 +11,47 @@ namespace Library.API.Data
 {
     public class SeededRoles
     {
-        static readonly Role AdminRole = new Role { Name = "Admin" };
-        static readonly Role AuthorRole = new Role { Name = "Author" };
-        static readonly Role UserRole = new Role { Name = "User" };
-
-        static RoleManager<Role> _roleManager;
-
-        public static async void EnsurePopulated(IApplicationBuilder app)
+        public static async Task EnsurePopulatedAsync(
+            IApplicationBuilder app)
         {
-            var context = app.ApplicationServices
-                .CreateScope().ServiceProvider
-                .GetRequiredService<LibraryContext>();
-            if (context.Database.IsRelational())
-                if ((await context.Database.GetPendingMigrationsAsync()).Any())          
-                    await context.Database.MigrateAsync();                
-            
+            using IServiceScope scope =
+                app.ApplicationServices.CreateScope();
 
-            _roleManager = app.ApplicationServices
-                .CreateScope().ServiceProvider
-                .GetRequiredService<RoleManager<Role>>();
-                        
-            await CreateRole(AdminRole);
-            await CreateRole(AuthorRole);
-            await CreateRole(UserRole);
-                        
-            static async Task CreateRole(Role role)
+            LibraryContext context = scope.ServiceProvider
+                .GetRequiredService<LibraryContext>();
+
+            if (context.Database.IsRelational())
             {
-                if (!await _roleManager.RoleExistsAsync(role.Name))
+                if ((await context.Database.GetPendingMigrationsAsync()).Any())
                 {
-                    await _roleManager.CreateAsync(role);
+                    await context.Database.MigrateAsync();
+                }
+            }
+
+            RoleManager<Role> roleManager = scope.ServiceProvider
+                .GetRequiredService<RoleManager<Role>>();
+
+            await CreateRole("Admin");
+            await CreateRole("Author");
+            await CreateRole("User");
+
+            async Task CreateRole(string roleName)
+            {
+                if (await roleManager.RoleExistsAsync(roleName))
+                {
+                    return;
                 }
 
+                IdentityResult result = await roleManager.CreateAsync(
+                    new Role { Name = roleName });
+
+                if (!result.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to create role {roleName}: " +
+                        string.Join(", ", result.Errors.Select(
+                            error => error.Description)));
+                }
             }
         }
     }
