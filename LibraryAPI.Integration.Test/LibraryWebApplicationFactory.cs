@@ -17,6 +17,8 @@ namespace LibraryAPI.Integration.Test
 {
     public class LibraryWebApplicationFactory<T> : WebApplicationFactory<T> where T : class
     {
+        private readonly string _databaseName = Guid.NewGuid().ToString();
+
         //to configure services
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -56,7 +58,7 @@ namespace LibraryAPI.Integration.Test
 
                 services.AddDbContext<LibraryContext>( options =>
                 {
-                    options.UseInMemoryDatabase("InMemoryDbForTesting");
+                    options.UseInMemoryDatabase(_databaseName);
                 });
 
                 var sp = services.BuildServiceProvider();

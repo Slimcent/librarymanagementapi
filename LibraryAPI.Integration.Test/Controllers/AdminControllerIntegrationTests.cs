@@ -1,4 +1,5 @@
-﻿using Library.API;
+﻿using System;
+using Library.API;
 using Library.Entities.Entities;
 using Library.Entities.Entities.DTO;
 using Newtonsoft.Json;
@@ -11,14 +12,21 @@ using Xunit;
 namespace LibraryAPI.Integration.Test.Controllers
 {
     public class AdminControllerIntegrationTests
-        : IClassFixture<LibraryWebApplicationFactory<Program>>
+        : IDisposable
     {
         private readonly HttpClient _client;
+        private readonly LibraryWebApplicationFactory<Program> _factory;
 
-        public AdminControllerIntegrationTests(
-            LibraryWebApplicationFactory<Program> factory)
+        public AdminControllerIntegrationTests()
         {
-            _client = factory.CreateClient();
+            _factory = new LibraryWebApplicationFactory<Program>();
+            _client = _factory.CreateClient();
+        }
+
+        public void Dispose()
+        {
+            _client.Dispose();
+            _factory.Dispose();
         }
 
         [Fact]
