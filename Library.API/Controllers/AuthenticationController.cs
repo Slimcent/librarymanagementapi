@@ -37,7 +37,7 @@ namespace Library.API.Controllers
         [Route("Register")]
 
 
-        public async Task<IActionResult> Register([FromBody] RegisterModel model)
+        public async Task<IActionResult> Register([FromBody] RegisterUserRequest model)
         {
 
             var existingUser = await _userManager.FindByNameAsync(model.UserName);
@@ -68,9 +68,9 @@ namespace Library.API.Controllers
 
         [HttpPost("login")]
 
-        public async Task<IActionResult> Authenticate([FromBody] LoginModel loginModel)
+        public async Task<IActionResult> Authenticate([FromBody] LoginRequest LoginRequest)
         {
-            if (!await _authManager.ValidateUser(loginModel))
+            if (!await _authManager.ValidateUser(LoginRequest))
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, new Response { Status = "Error", Message = "Failed Try Again" });
             }

@@ -1,4 +1,6 @@
-﻿using Library.API;
+﻿using System.Security.Cryptography;
+using Microsoft.Extensions.Configuration;
+using Library.API;
 using Library.API.Data;
 using Library.Entities.Entities;
 using Microsoft.AspNetCore.Hosting;
@@ -15,9 +17,35 @@ namespace LibraryAPI.Integration.Test
 {
     public class LibraryWebApplicationFactory<T> : WebApplicationFactory<T> where T : class
     {
+        private readonly string _databaseName = Guid.NewGuid().ToString();
+
         //to configure services
         protected override void ConfigureWebHost(IWebHostBuilder builder)
-        {            
+        {
+
+            builder.UseEnvironment("Testing");
+
+            builder.ConfigureAppConfiguration((context, configuration) =>
+            {
+                configuration.AddInMemoryCollection(
+                    new Dictionary<string, string>
+                    {
+                        ["ConnectionStrings:sqlConnection"] =
+                            "Server=localhost;Database=LibraryTest;",
+
+                        ["JwtSettings:Secret"] =
+                            Convert.ToBase64String(
+                                RandomNumberGenerator.GetBytes(64)),
+
+                        ["JwtSettings:validIssuer"] = "Library.Test",
+                        ["JwtSettings:validAudience"] = "Library.Test",
+                        ["JwtSettings:expires"] = "60",
+
+                        ["SeedSettings:DefaultPassword"] =
+                            "TestOnlyPassword123!"
+                    });
+            });
+
             builder.ConfigureServices(services =>
             {
                 //get SUT context
@@ -27,10 +55,10 @@ namespace LibraryAPI.Integration.Test
                 //remove SUT context
                 services.Remove(descriptor);
                 //create database
-                                
+
                 services.AddDbContext<LibraryContext>( options =>
                 {
-                    options.UseInMemoryDatabase("InMemoryDbForTesting");
+                    options.UseInMemoryDatabase(_databaseName);
                 });
 
                 var sp = services.BuildServiceProvider();
@@ -40,9 +68,9 @@ namespace LibraryAPI.Integration.Test
                     var scopedServices = scope.ServiceProvider;
                     var db = scopedServices.GetRequiredService<LibraryContext>();
                     //create in memory database
-                    db.Database.EnsureCreated();                                   
+                    db.Database.EnsureCreated();
                 }
             });
         }
-    }    
+    }
 }

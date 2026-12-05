@@ -6,23 +6,28 @@ namespace Library.API.Configuration
 {
     public class MappingConfiguration : Profile
     {
-       
         public MappingConfiguration()
         {
-           
+            // User mappings
+            CreateMap<User, UserResponse>();
+            CreateMap<RegisterUserRequest, User>();
+            CreateMap<UpdateUserRequest, User>();
+            CreateMap<User, UpdateUserRequest>();
 
-            CreateMap<User, DisplayUserDataDto>();
-            CreateMap<Author, DisplayAuthorDto>()
-                .ForMember(a => a.Username, opt => opt.MapFrom(b => b.User.UserName));         
-                
-            CreateMap<AddBookDto, Book>();
-            CreateMap<Book, DisplayBookDto>();
-            CreateMap<Book, BookGetDto>();
-            CreateMap<BookPostDto, Book>();
-            CreateMap<BookUpdateDto, Book>();
-            CreateMap<RegisterModel, User>();
-            CreateMap<UserUpdateDto, User>();
-            CreateMap<User, UserUpdateDto>();
+            // Author mappings
+            CreateMap<Author, AuthorResponse>()
+                .ForMember(destination => destination.Username, options => options.MapFrom(source => source.User.UserName));
+
+            // Book mappings
+            CreateMap<CreateBookRequest, Book>();
+            CreateMap<Book, BookSummaryResponse>();
+            CreateMap<Book, BookResponse>();
+            CreateMap<BookPostRequest, Book>();
+            CreateMap<UpdateBookRequest, Book>();
+
+            // Borrowing mappings
+            CreateMap<BorrowBookRequest, BorrowBook>();
+            CreateMap<BorrowBook, BorrowBookResponse>();
         }
     }
 }

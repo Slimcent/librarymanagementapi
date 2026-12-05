@@ -2,7 +2,7 @@
 
 namespace Library.Entities.Entities.DTO
 {
-    public class LoginModel
+    public class LoginRequest
     {
         [Required(ErrorMessage = "User name is required")]
         public string UserName { get; set; }

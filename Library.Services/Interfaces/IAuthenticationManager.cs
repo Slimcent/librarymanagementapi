@@ -5,7 +5,7 @@ namespace Library.Services.Interfaces
 {
     public interface IAuthenticationManager
     {
-        Task<bool> ValidateUser(LoginModel loginModel);
+        Task<bool> ValidateUser(LoginRequest LoginRequest);
         Task<string> CreateToken();
     }
 }

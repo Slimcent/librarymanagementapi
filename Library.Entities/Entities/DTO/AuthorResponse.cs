@@ -2,7 +2,7 @@
 
 namespace Library.Entities.Entities.DTO
 {
-    public class DisplayAuthorDto
+    public class AuthorResponse
     {
 
         public string Username { get; set; }

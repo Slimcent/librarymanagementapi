@@ -2,7 +2,7 @@
 
 namespace Library.Entities.Entities.DTO
 {
-    public class RegisterModel
+    public class RegisterUserRequest
     {
         public string FirstName { get; set; }
         public string LastName { get; set; }
